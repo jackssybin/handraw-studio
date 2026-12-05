@@ -1,0 +1,20 @@
+{
+  "name": "handraw-studio",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Handraw style gallery, personal IP visual creation and multi-provider article illustration studio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check lib/catalog.js && node --check lib/prompt.js && node --check lib/planner.js && node --check lib/providers.js && node --check lib/exporter.js && node --check public/app.js",
+    "validate:catalog": "node scripts/validate-catalog.cjs"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jackssybin/handraw-studio.git"
+  }
+}

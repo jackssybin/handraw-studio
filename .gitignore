@@ -1,0 +1,22 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime data created by the server
+storage/images/*
+!storage/images/.gitkeep
+storage/characters/*
+!storage/characters/.gitkeep
+storage/exports/*
+!storage/exports/.gitkeep
+storage/history.json
+storage/characters.json
+
+# Local personal image at the project root; not used by the website
+/person_final.png

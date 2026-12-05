@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="浏览 372 种手绘与写实风格、170 种版式和 36 种配色，编辑提示词并加入个人 IP，使用多个主流模型生成小红书、文章与公众号配图。">
+  <title>Handraw Studio · 手绘风格创作台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="paper-texture" aria-hidden="true"></div>
+  <header class="topbar">
+    <button class="brand" data-view="gallery" aria-label="返回风格库">
+      <span class="brand-seal">绘</span>
+      <span class="brand-type">HANDRAW <small>STUDIO</small></span>
+    </button>
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-btn active" data-view="gallery">风格库</button>
+      <button class="nav-btn" data-view="studio">创作台</button>
+      <button class="nav-btn" data-view="history">作品历史</button>
+    </nav>
+    <div class="header-actions">
+      <span class="api-status" id="apiStatus"><span class="status-dot"></span><span id="apiStatusText">检查 API</span></span>
+      <button class="text-btn" id="openSettings">API 设置</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="view" id="galleryView">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">VISUAL LIBRARY × MULTI-MODEL IMAGE</p>
+          <h1>找到准确的画风，<br>再把想法画出来。</h1>
+          <p class="hero-description">372 种视觉风格、170 种排版图型、36 种经典配色。查看示例与提示词，加入个人 IP，修改后用多个主流生图模型生成新图。</p>
+          <div class="hero-actions">
+            <button class="primary-btn" id="startCreating">开始创作</button>
+            <button class="secondary-btn" id="browseLayouts">浏览排版图型</button>
+          </div>
+          <div class="hero-stats">
+            <div><strong id="statStyles">372</strong><span>视觉风格</span></div>
+            <div><strong id="statLayouts">170</strong><span>排版图型</span></div>
+            <div><strong id="statColors">36</strong><span>主题配色</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="手绘风格示例">
+          <div class="art-card art-card-one"><img src="/library-images/individual/FA/FA-013.webp" alt="Bold Flat Everyday Satire 风格示例"></div>
+          <div class="art-card art-card-two"><img src="/library-images/individual/FE/FE-061.webp" alt="当代人文水墨漫画风格示例"></div>
+          <div class="art-card art-card-three"><img src="/library-images/individual/FI/FI-001.webp" alt="写实摄影风格示例"></div>
+          <span class="art-note">REFERENCE / PROMPT / CREATE</span>
+        </div>
+      </div>
+
+      <div class="library-shell">
+        <div class="library-heading">
+          <div><p class="eyebrow">THE CATALOGUE</p><h2 id="libraryTitle">全部风格</h2></div>
+          <div class="library-tabs" role="tablist">
+            <button class="library-tab active" data-library="styles">风格 <span id="tabStyleCount">372</span></button>
+            <button class="library-tab" data-library="layouts">版式 <span id="tabLayoutCount">170</span></button>
+            <button class="library-tab" data-library="colors">配色 <span id="tabColorCount">36</span></button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <label class="search-box"><span>检索</span><input id="librarySearch" type="search" placeholder="搜索编号、名称、作者或特征，例如 FA-018、水墨、流程"></label>
+          <select id="categorySelect" class="compact-select" aria-label="分类筛选"></select>
+          <button class="filter-btn" id="showFavorites">只看收藏</button>
+        </div>
+        <div class="result-meta"><span id="resultCount">正在读取图库…</span><button class="text-btn" id="clearFilters">清除筛选</button></div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div class="empty-state hidden" id="galleryEmpty"><h3>没有找到匹配项</h3><p>试试编号、英文名称或更短的关键词。</p></div>
+        <div class="load-more-wrap"><button class="secondary-btn hidden" id="loadMore">加载更多</button></div>
+      </div>
+      <footer class="site-footer">
+        <p>风格与版式数据由 <a href="https://github.com/yang0/handraw-style" target="_blank" rel="noreferrer">yang0 / handraw-style</a> 提供，保留原作者署名与开源许可。</p>
+        <p>生成图片与历史记录仅保存在本机。</p>
+      </footer>
+    </section>
+
+    <section class="view hidden" id="studioView">
+      <div class="page-heading studio-heading">
+        <div><p class="eyebrow">CREATION DESK</p><h1>创作台</h1></div>
+        <p>选择场景，修改提示词，生成后可继续重绘或导出平台尺寸。</p>
+      </div>
+      <div class="scene-tabs" id="sceneTabs">
+        <button class="scene-tab active" data-scene="free"><strong>灵感生图</strong><span>自由主题</span></button>
+        <button class="scene-tab" data-scene="xhs-cover"><strong>小红书封面</strong><span>3:4 竖版</span></button>
+        <button class="scene-tab" data-scene="wechat-cover"><strong>公众号封面</strong><span>2.35:1 安全区</span></button>
+        <button class="scene-tab" data-scene="article"><strong>文章配图</strong><span>规划多张插图</span></button>
+        <button class="scene-tab" data-scene="xhs-set"><strong>小红书组图</strong><span>封面 + 要点卡片</span></button>
+      </div>
+
+      <div class="studio-layout">
+        <aside class="panel controls-panel">
+          <div class="panel-title"><h2>创作设定</h2><button class="text-btn" id="resetStudio">重置</button></div>
+          <div class="field" id="themeField">
+            <label for="themeInput" id="themeLabel">画面主题</label>
+            <textarea id="themeInput" rows="3" placeholder="例如：一只橘猫在雨后的旧书店门口等主人，暖色灯光，安静幽默"></textarea>
+          </div>
+          <div class="field hidden" id="articleField">
+            <div class="field-label-row"><label for="articleInput" id="articleLabel">文章正文</label><button class="text-btn" id="analyzeArticleBtn">提取要点</button></div>
+            <textarea id="articleInput" rows="7" placeholder="粘贴 Markdown 或纯文本正文。系统会按段落和章节规划插图位置。"></textarea>
+          </div>
+          <div class="field" id="titleField">
+            <label for="titleInput" id="titleLabel">标题 / 画面文字</label>
+            <input id="titleInput" type="text" placeholder="可选，输入需要醒目标注的短标题">
+          </div>
+          <div class="field" id="summaryField">
+            <label for="summaryInput">摘要 / 补充信息</label>
+            <textarea id="summaryInput" rows="3" placeholder="可选，补充核心观点、关键数字或受众信息"></textarea>
+          </div>
+          <div class="field" id="audienceField">
+            <label for="audienceInput">目标受众</label>
+            <input id="audienceInput" type="text" placeholder="可选，例如：关注效率工具的职场人">
+          </div>
+
+          <div class="field">
+            <div class="field-label-row"><label for="characterSelect">个人 IP 形象</label><button class="text-btn" id="manageCharactersBtn">管理 IP</button></div>
+            <select id="characterSelect" class="full-select"><option value="">不加入 IP 形象</option></select>
+            <p class="field-hint" id="characterHint">可上传固定角色参考图，让封面、文章插图和小红书卡片保持同一形象。</p>
+          </div>
+          <div class="field hidden" id="articleCoverField">
+            <label class="checkbox-row"><input type="checkbox" id="includeArticleCover" checked> 同时生成文章封面</label>
+            <div class="cover-ratio-row">
+              <label for="articleCoverRatio">封面比例</label>
+              <select id="articleCoverRatio" class="mini-select">
+                <option value="2.35:1">公众号头条 2.35:1</option>
+                <option value="16:9">横版头图 16:9</option>
+                <option value="3:4">小红书封面 3:4</option>
+                <option value="1:1">方形封面 1:1</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row"><label>视觉风格</label><button class="text-btn" id="recommendStyleBtn">智能匹配</button></div>
+            <button class="selected-style" id="selectedStyle">
+              <span class="selected-style-image"><img id="selectedStyleImage" src="" alt=""></span>
+              <span class="selected-style-copy"><strong id="selectedStyleName">自动匹配</strong><small id="selectedStyleMeta">根据主题从全库选择</small></span>
+              <span class="change-link">更换</span>
+            </button>
+            <button class="text-btn subtle-btn hidden" id="clearStyleBtn">清除风格，仅使用主题色与版式</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="layoutSelect">排版图型</label>
+              <select id="layoutSelect" class="full-select"><option value="">不使用固定版式</option></select>
+            </div>
+            <div class="field">
+              <label for="ratioSelect">画面比例</label>
+              <select id="ratioSelect" class="full-select"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row"><label>主题配色</label><select id="colorMode" class="mini-select"><option value="auto">自动</option><option value="manual">手动</option><option value="none">不使用</option></select></div>
+            <div class="color-options" id="colorOptions"></div>
+          </div>
+
+          <div class="field" id="modeField">
+            <label for="modeSelect">画面模式</label>
+            <select id="modeSelect" class="full-select"><option value="pure-image">纯图模式</option><option value="graphic-text">图文一体模式</option></select>
+            <p class="field-hint" id="modeHint">选择版式后会自动使用图文排版规则。</p>
+          </div>
+          <div class="field">
+            <label for="additionalInput">补充要求</label>
+            <textarea id="additionalInput" rows="2" placeholder="可选，例如：主体居中，保留更多留白"></textarea>
+          </div>
+          <button class="secondary-btn full-width hidden" id="planBtn">规划配图</button>
+        </aside>
+
+        <section class="panel prompt-panel">
+          <div class="panel-title">
+            <div><h2>生图提示词</h2><p id="promptMeta">等待编译</p></div>
+            <button class="text-btn" id="compilePromptBtn">重新编译</button>
+          </div>
+
+          <div class="provider-bar">
+            <label class="provider-select-field"><span>生图服务</span><select id="providerSelect" class="full-select"></select></label>
+            <label class="model-input-field"><span>模型 ID</span><input id="modelInput" type="text" list="modelOptions" autocomplete="off" spellcheck="false" placeholder="选择或输入模型 ID"><datalist id="modelOptions"></datalist></label>
+          </div>
+          <p class="field-hint provider-hint" id="providerHint"></p>
+          <textarea id="promptInput" class="prompt-editor" spellcheck="false" placeholder="填写左侧主题后点击“重新编译”，也可以直接在这里修改完整提示词。"></textarea>
+          <div class="prompt-footer">
+            <span id="promptCharCount">0 字</span>
+            <div class="button-row"><button class="text-btn" id="copyPromptBtn">复制提示词</button><button class="primary-btn" id="generateBtn">生成图片</button></div>
+          </div>
+          <div class="prompt-tip"><strong>使用提示</strong><span>风格特征、版式、文字和 IP 要求都可以直接修改。生成耗时取决于所选模型。</span></div>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-title"><h2>生成结果</h2><span class="small-muted" id="resultSize"></span></div>
+          <div class="result-stage" id="resultStage">
+            <div class="result-empty" id="resultEmpty"><span class="empty-mark">画</span><h3>还没有生成图片</h3><p>完成提示词后点击“生成图片”，通常需要等待数十秒。</p></div>
+            <div class="result-loading hidden" id="resultLoading"><div class="loading-ring"></div><h3>正在绘制</h3><p id="loadingText">所选模型正在生成，请勿关闭页面…</p></div>
+            <div class="result-error hidden" id="resultError"><h3>生成未完成</h3><p id="resultErrorText"></p><button class="secondary-btn" id="retryGenerateBtn">重试</button></div>
+            <div class="result-image-wrap hidden" id="resultImageWrap"><button class="image-open-btn" id="openImageModal"><img id="resultImage" src="" alt="生成的图片"></button></div>
+          </div>
+          <div class="result-actions hidden" id="resultActions">
+            <a class="secondary-btn" id="downloadImage" download="handraw-image">下载原图</a>
+            <button class="primary-btn" id="exportImageBtn">裁剪导出</button>
+            <button class="secondary-btn" id="exportCoverBtn">封面标题导出</button>
+            <button class="text-btn" id="saveExportBtn">保存导出到历史</button>
+          </div>
+          <div class="result-meta" id="resultMeta"></div>
+        </section>
+      </div>
+
+      <section class="plan-section hidden" id="planSection">
+        <div class="plan-header">
+          <div><p class="eyebrow">VISUAL PLAN</p><h2 id="planTitle">配图方案</h2><p id="planSummary"></p></div>
+          <div class="button-row"><button class="secondary-btn hidden" id="exportPackageBtn">导出图文 ZIP</button><button class="secondary-btn" id="exportMarkdownBtn">导出 Markdown</button><button class="primary-btn" id="generateAllBtn">逐张生成全部</button></div>
+        </div>
+        <div class="plan-grid" id="planGrid"></div>
+      </section>
+    </section>
+
+    <section class="view hidden" id="historyView">
+      <div class="page-heading">
+        <div><p class="eyebrow">LOCAL ARCHIVE</p><h1>作品历史</h1></div>
+        <button class="secondary-btn" id="refreshHistoryBtn">刷新</button>
+      </div>
+      <p class="page-description">生成的图片保存在 handraw-studio/storage/images，提示词与创作参数保存在本机 history.json。</p>
+      <div class="history-grid" id="historyGrid"></div>
+      <div class="empty-state hidden" id="historyEmpty"><h3>还没有作品</h3><p>去创作台生成第一张图片。</p><button class="primary-btn" data-view="studio">打开创作台</button></div>
+    </section>
+  </main>
+
+  <dialog id="detailDialog" class="detail-dialog">
+    <button class="dialog-close" id="closeDetail" aria-label="关闭">×</button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <button class="dialog-close" id="closeSettings" aria-label="关闭">×</button>
+    <p class="eyebrow">IMAGE PROVIDERS</p>
+    <h2>画图接口设置</h2>
+    <p class="dialog-description">每个服务商使用独立密钥。浏览器保存的密钥只会通过本机服务转发给对应接口，服务器不会记录密钥。</p>
+    <div class="field">
+      <label for="settingsProviderSelect">服务商</label>
+      <select id="settingsProviderSelect" class="full-select"></select>
+    </div>
+    <div class="server-key-state" id="serverKeyState">正在检查服务器配置…</div>
+    <div class="field">
+      <label for="providerKeyInput"><span id="providerKeyLabel">本机 API Key</span></label>
+      <input id="providerKeyInput" type="password" autocomplete="off" placeholder="输入 API Key">
+    </div>
+    <label class="checkbox-row"><input type="checkbox" id="rememberKey"> 在此浏览器长期记住该服务商密钥</label>
+    <p class="field-hint">不勾选时仅在当前标签页会话中保存。模型 ID 可在创作台直接修改，自定义接入点也可以使用。</p>
+    <div class="dialog-actions"><button class="text-btn danger-text" id="clearKeyBtn">清除当前服务商本机密钥</button><button class="primary-btn" id="saveSettingsBtn">保存设置</button></div>
+  </dialog>
+
+  <dialog id="charactersDialog" class="settings-dialog characters-dialog">
+    <button class="dialog-close" id="closeCharacters" aria-label="关闭">×</button>
+    <p class="eyebrow">MY VISUAL IDENTITY</p>
+    <h2>我的 IP 形象</h2>
+    <p class="dialog-description">上传一张清晰的正面或半身形象图，并写明发型、服装和标志性特征。生成时会保留这些识别点。</p>
+    <div class="character-create-layout">
+      <div class="character-upload-preview" id="characterPreviewBox">
+        <img id="characterPreview" class="hidden" alt="IP 参考图预览">
+        <span id="characterPreviewPlaceholder">选择图片后在这里预览</span>
+      </div>
+      <div class="character-form">
+        <div class="field">
+          <label for="characterNameInput">IP 名称</label>
+          <input id="characterNameInput" type="text" maxlength="40" placeholder="例如：小林老师">
+        </div>
+        <div class="field">
+          <label for="characterDescriptionInput">固定形象设定</label>
+          <textarea id="characterDescriptionInput" rows="4" maxlength="2000" placeholder="例如：黑色短发、圆框眼镜、深蓝色外套，温和理性的创作者形象；保留脸型和服装配色。"></textarea>
+        </div>
+        <div class="field">
+          <label for="characterFileInput">上传参考图</label>
+          <input id="characterFileInput" type="file" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <div class="button-row character-create-actions">
+          <button class="secondary-btn" id="useCurrentCharacterImage">使用当前生成结果</button>
+          <button class="primary-btn" id="createCharacterBtn">保存 IP 形象</button>
+        </div>
+      </div>
+    </div>
+    <div class="character-list-heading"><h3>已保存形象</h3><span class="small-muted">参考图仅保存在本机</span></div>
+    <div class="character-list" id="characterList"></div>
+  </dialog>
+
+  <dialog id="imageDialog" class="image-dialog">
+    <button class="dialog-close" id="closeImage" aria-label="关闭">×</button>
+    <img id="dialogImage" src="" alt="生成图片大图">
+  </dialog>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
