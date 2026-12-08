@@ -1,3 +1,9 @@
+// [IPv4 出站修复] 本机无 IPv6 出口，但 Agnes 等 API 同时有 AAAA 记录，
+// Node 默认 happy-eyeballs 会先尝试 IPv6 导致 fetch ETIMEDOUT（表现为 502）。
+// 关闭自动地址族选择并强制 IPv4 优先，使 fetch 只走可达的 A 记录。
+require('node:net').setDefaultAutoSelectFamily(false);
+require('node:dns').setDefaultResultOrder('ipv4first');
+
 const http = require('node:http');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
@@ -719,6 +725,21 @@ const server = http.createServer(async (request, response) => {
       response.writeHead(204);
       response.end();
       return;
+    }
+    // 静默 204：浏览器/插件自动探测但应用并不提供的静态资源（如 /assets/icon-check-*.svg）。
+    // 这类请求不来自应用代码，返回 204 No Content 避免 404 噪声；
+    // 仅匹配带扩展名的文件路径，HTML 导航（无扩展名）仍走正常兜底。
+    if (path.extname(pathname) && path.extname(pathname) !== '.html') {
+      const probe = resolveInside(PUBLIC_ROOT, pathname);
+      if (probe) {
+        let exists = false;
+        try { exists = (await fs.stat(probe)).isFile(); } catch { exists = false; }
+        if (!exists) {
+          response.writeHead(204, { 'Cache-Control': 'no-store' });
+          response.end();
+          return;
+        }
+      }
     }
     const relative = pathname === '/' ? '/index.html' : pathname;
     const filePath = resolveInside(PUBLIC_ROOT, relative);
