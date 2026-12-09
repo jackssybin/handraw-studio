@@ -1,5 +1,10 @@
 # Handraw Studio
 
+> 本目录是 `pic.jackssybin.cn` 的源码，位于工作区 `pic/handraw-studio/`，
+> 是独立 Git 仓库（`jackssybin/handraw-studio`）。上游风格库数据在同级的
+> `../handraw-style/`，由 `HANDRAW_ROOT` 指向，符合下方「目录要求」章节。
+> 工作区总说明在本机四目录工作区上一级父目录的 `README.md`（不属于本仓库）。
+
 基于 [yang0/handraw-style](https://github.com/yang0/handraw-style) 的本地视觉创作工作台。它把风格库、个人 IP 参考形象、提示词编辑、多模型生图、文章组图、公众号封面、小红书图文和文章导出整理到同一个网站中。
 
 - 372 种视觉风格、170 种排版图型、36 种主题配色。

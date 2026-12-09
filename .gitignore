@@ -20,3 +20,8 @@ storage/characters.json
 
 # Local personal image at the project root; not used by the website
 /person_final.png
+
+# 本站点专属操作 / SEO-GEO 记录：只在本机留存，不上传 Git
+# （拆分前的跨站合并版在 other/ 下；本仓库这两份是本站专属章节）
+linuxOper.md
+improveSeoGeo.md
